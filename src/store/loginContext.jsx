@@ -1,9 +1,36 @@
-import { createContext } from "react";
+import { createContext, useContext, useEffect, useState } from "react";
+import { auth } from "../firesetup/firebase";
+import {
+  createUserWithEmailAndPassword,
+  signInWithEmailAndPassword,
+  signOut,
+  onAuthStateChanged,
+} from "firebase/auth";
 
-const loginContext = createContext();
+const AuthContext = createContext(null);
+export const useAuth = () => useContext(AuthContext);
 
-export const loginProvider = ({children}) => {
-    return (
-        <loginContext.Provider value={}>{children }</loginContext.Provider>
-    )
-}
+export const AuthProvider = ({ children }) => {
+  const [currentUser, setCurrentUser] = useState(null);
+  const [loading, setLoading] = useState(true);
+
+  const signUp = (email, password) =>
+    createUserWithEmailAndPassword(auth, email, password);
+  const login = (email, password) =>
+    signInWithEmailAndPassword(auth, email, password);
+  const logout = () => signOut(auth);
+
+  useEffect(() => {
+    const unsubscribe = onAuthStateChanged(auth, (user) => {
+      setCurrentUser(user);
+      setLoading(false);
+    });
+    return unsubscribe;
+  }, []);
+
+  return (
+    <AuthContext.Provider value={{ currentUser, signUp, login, logout }}>
+      {!loading && children}
+    </AuthContext.Provider>
+  );
+};

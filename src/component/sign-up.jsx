@@ -1,45 +1,57 @@
-import { useRef } from "react";
-import { Card, Form, Button } from "react-bootstrap";
+import { useForm } from "react-hook-form";
+import { useAuth } from "../store/loginContext";
+import { useNavigate } from "react-router-dom";
 
 const SignUp = () => {
+  const { signUp } = useAuth();
+  const navigate = useNavigate();
+  const { register, handleSubmit, watch } = useForm();
+  const password = watch("password");
 
-    const emailRef = useRef();
-    const passwordRef = useRef();
-    const passwordConfirmRef = useRef();
+  const onSubmit = async (data) => {
+    try {
+      await signUp(data.email, data.password);
+      navigate("/user-profile"); // go to profile page after signup
+    } catch (error) {
+      alert(error.message);
+    }
+  };
 
-    return (
-      <>
-        <Card>
-          <Card.Body>
-            <h2 className="text-center mb-4">Sign Up</h2>
-            <Form>
-              <Form.Group id="email">
-                <Form.Label className="mt-4">Email</Form.Label>
-                <Form.Control type="email" ref={emailRef} required />
-              </Form.Group>
-              <Form.Group id="password">
-                <Form.Label className="mt-3">password</Form.Label>
-                <Form.Control type="password" ref={passwordRef} required />
-              </Form.Group>
-              <Form.Group id="password-confirm">
-                <Form.Label className="mt-3">password Confirmation</Form.Label>
-                <Form.Control
-                  type="password-confirm"
-                  ref={passwordConfirmRef}
-                  required
-                />
-              </Form.Group>
-              <Button type="submit" className="w-100 mt-5">
-                Sign Up
-              </Button>
-            </Form>
-          </Card.Body>
-        </Card>
-        <div className="w-100 text-center mt-2">
-          Already have an account? Log In
-        </div>
-      </>
-    );
-}
+  return (
+    <>
+      <h1 className="text-2xl font-bold mb-4 text-center">Sign Up</h1>
+      <form
+        onSubmit={handleSubmit(onSubmit)}
+        className="p-6 rounded-lg shadow-md w-full max-w-md"
+      >
+        <input
+          {...register("email", { required: true })}
+          placeholder="Email"
+          className="w-full px-3 py-2 mb-4 border rounded"
+        />
+        <input
+          type="password"
+          {...register("password", { required: true })}
+          placeholder="Password"
+          className="w-full px-3 py-2 mb-4 border rounded"
+        />
+        <input
+          type="password"
+          {...register("confirmPassword", {
+            validate: (v) => v === password || "Passwords do not match",
+          })}
+          placeholder="Confirm Password"
+          className="w-full px-3 py-2 mb-4 border rounded"
+        />
+        <button className="w-full bg-blue-600 text-white py-2 rounded hover:bg-blue-700">
+          Sign Up
+        </button>
+      </form>
+      <p className="text-center mt-4">
+        Already have an account? <a href="/login">Log in</a>
+      </p>
+    </>
+  );
+};
 
 export default SignUp;
